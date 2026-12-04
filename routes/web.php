@@ -1,7 +1,71 @@
 <?php
 
+use App\Http\Controllers\Admin\AttributeController;
+use App\Http\Controllers\Admin\BannerController;
+use App\Http\Controllers\Admin\BrandController;
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CouponController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DeviceModelController;
+use App\Http\Controllers\Admin\InventoryController;
+use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\PageController;
+use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\QualityTierController;
+use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::get('/dashboard', function () {
+    return view('dashboard');
+})->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', DashboardController::class)->name('dashboard');
+
+    Route::resource('brands', BrandController::class)->except(['show']);
+    Route::resource('models', DeviceModelController::class)->except(['show']);
+    Route::resource('categories', CategoryController::class)->except(['show']);
+    Route::resource('quality-tiers', QualityTierController::class)->except(['show']);
+
+    Route::get('attributes', [AttributeController::class, 'index'])->name('attributes.index');
+    Route::post('attributes', [AttributeController::class, 'store'])->name('attributes.store');
+    Route::put('attributes/{attribute}', [AttributeController::class, 'update'])->name('attributes.update');
+    Route::delete('attributes/{attribute}', [AttributeController::class, 'destroy'])->name('attributes.destroy');
+    Route::post('attributes/{attribute}/values', [AttributeController::class, 'storeValue'])->name('attributes.values.store');
+    Route::delete('attribute-values/{attributeValue}', [AttributeController::class, 'destroyValue'])->name('attributes.values.destroy');
+
+    Route::resource('products', ProductController::class)->except(['show']);
+    Route::patch('products/{product}/images/{image}/primary', [ProductController::class, 'setPrimaryImage'])->name('products.images.primary');
+    Route::delete('products/{product}/images/{image}', [ProductController::class, 'destroyImage'])->name('products.images.destroy');
+    Route::post('products/{product}/variants', [ProductController::class, 'storeVariant'])->name('products.variants.store');
+    Route::put('products/{product}/variants/{variant}', [ProductController::class, 'updateVariant'])->name('products.variants.update');
+    Route::delete('products/{product}/variants/{variant}', [ProductController::class, 'destroyVariant'])->name('products.variants.destroy');
+
+    Route::get('inventory', [InventoryController::class, 'index'])->name('inventory.index');
+    Route::patch('inventory/{product}', [InventoryController::class, 'update'])->name('inventory.update');
+
+    Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
+    Route::patch('orders/{order}/payment', [OrderController::class, 'updatePayment'])->name('orders.payment');
+
+    Route::resource('coupons', CouponController::class)->except(['show']);
+    Route::resource('banners', BannerController::class)->except(['show']);
+    Route::resource('pages', PageController::class)->except(['show']);
+
+    Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
+    Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
+});
+
+require __DIR__.'/auth.php';
