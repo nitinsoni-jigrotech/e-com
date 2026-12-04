@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Cart;
+use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderStatusLog;
 use App\Models\Product;
@@ -120,7 +121,7 @@ class OrderService
             $discountAmount = 0.0;
 
             if ($lockedCart->coupon_id) {
-                $lockedCoupon = \App\Models\Coupon::query()->whereKey($lockedCart->coupon_id)->first();
+                $lockedCoupon = Coupon::query()->whereKey($lockedCart->coupon_id)->first();
                 if ($lockedCoupon) {
                     $couponResult = $this->couponService->validateAndCalculate($lockedCoupon->code, $subtotal, lockForUpdate: true);
                     $coupon = $couponResult['coupon'];
@@ -225,7 +226,7 @@ class OrderService
         }
 
         if ($order->coupon_id) {
-            $coupon = \App\Models\Coupon::query()->whereKey($order->coupon_id)->lockForUpdate()->first();
+            $coupon = Coupon::query()->whereKey($order->coupon_id)->lockForUpdate()->first();
             if ($coupon && $coupon->used_count > 0) {
                 $coupon->decrement('used_count');
             }
@@ -235,7 +236,7 @@ class OrderService
     private function generateOrderNumber(): string
     {
         do {
-            $number = 'ORD-' . now()->format('Ymd') . '-' . strtoupper(Str::random(6));
+            $number = 'ORD-'.now()->format('Ymd').'-'.strtoupper(Str::random(6));
         } while (Order::query()->where('order_number', $number)->exists());
 
         return $number;

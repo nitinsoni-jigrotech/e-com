@@ -14,10 +14,15 @@ use Illuminate\Support\Facades\Cache;
 class CacheService
 {
     public const BRANDS_KEY = 'taxonomy.brands_active';
+
     public const POPULAR_MODELS_KEY = 'taxonomy.popular_models';
+
     public const CATEGORIES_KEY = 'taxonomy.categories_tree';
+
     public const TIERS_KEY = 'taxonomy.quality_tiers';
+
     public const BANNERS_KEY = 'storefront.active_banners';
+
     public const PAGES_KEY = 'storefront.footer_pages';
 
     public function __construct(private readonly SettingsService $settingsService) {}

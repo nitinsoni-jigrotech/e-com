@@ -26,18 +26,18 @@ class WhatsAppMessageBuilder
 
         foreach ($order->items as $item) {
             $variant = $item->variant_label ? " [{$item->variant_label}]" : '';
-            $lines[] = "- {$item->product_name}{$variant} (SKU: {$item->sku}) x {$item->qty} = Rs. " . number_format((float) $item->line_total, 2);
+            $lines[] = "- {$item->product_name}{$variant} (SKU: {$item->sku}) x {$item->qty} = Rs. ".number_format((float) $item->line_total, 2);
         }
 
         $lines[] = '';
-        $lines[] = 'Subtotal: Rs. ' . number_format((float) $order->subtotal, 2);
+        $lines[] = 'Subtotal: Rs. '.number_format((float) $order->subtotal, 2);
 
         if ((float) $order->discount_amount > 0) {
-            $lines[] = "Discount ({$order->coupon_code}): -Rs. " . number_format((float) $order->discount_amount, 2);
+            $lines[] = "Discount ({$order->coupon_code}): -Rs. ".number_format((float) $order->discount_amount, 2);
         }
 
-        $lines[] = '*Total: Rs. ' . number_format((float) $order->total_amount, 2) . '*';
-        $lines[] = 'Payment Status: ' . strtoupper($order->payment_status);
+        $lines[] = '*Total: Rs. '.number_format((float) $order->total_amount, 2).'*';
+        $lines[] = 'Payment Status: '.strtoupper($order->payment_status);
 
         if ($order->customer_note) {
             $lines[] = "Note: {$order->customer_note}";
@@ -54,19 +54,19 @@ class WhatsAppMessageBuilder
             Order::STATUS_DISPATCHED => "Your wholesale order *{$order->order_number}* has been *DISPATCHED* from our warehouse.",
             Order::STATUS_DELIVERED => "Your wholesale order *{$order->order_number}* has been marked *DELIVERED*. Thank you for doing business with us!",
             Order::STATUS_CANCELLED => "Update: Your wholesale order *{$order->order_number}* has been *CANCELLED*. Please reply if you need assistance.",
-            default => "Update on your order *{$order->order_number}*: Status is *" . strtoupper($order->status) . '*.',
+            default => "Update on your order *{$order->order_number}*: Status is *".strtoupper($order->status).'*.',
         };
 
         $lines = [
             "Hello {$order->customer_name} ({$order->shop_name}),",
             $statusLines,
-            'Order Total: Rs. ' . number_format((float) $order->total_amount, 2),
+            'Order Total: Rs. '.number_format((float) $order->total_amount, 2),
         ];
 
         if ($order->payment_status === Order::PAYMENT_UNPAID && $order->status !== Order::STATUS_CANCELLED) {
             $lines[] = 'Payment Status: *UNPAID* — Please complete payment at your earliest convenience.';
         } else {
-            $lines[] = 'Payment Status: ' . strtoupper($order->payment_status);
+            $lines[] = 'Payment Status: '.strtoupper($order->payment_status);
         }
 
         if ($order->payment_note) {
@@ -82,9 +82,9 @@ class WhatsAppMessageBuilder
         $countryCode = preg_replace('/\D+/', '', (string) env('DEFAULT_COUNTRY_CODE', '91')) ?: '91';
 
         if (strlen($digits) === 10) {
-            $digits = $countryCode . $digits;
+            $digits = $countryCode.$digits;
         }
 
-        return 'https://wa.me/' . $digits . '?text=' . rawurlencode($message);
+        return 'https://wa.me/'.$digits.'?text='.rawurlencode($message);
     }
 }

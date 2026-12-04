@@ -26,7 +26,7 @@ class OrderController extends Controller
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')->toString()))
             ->when($request->filled('payment_status'), fn ($q) => $q->where('payment_status', $request->string('payment_status')->toString()))
             ->when($request->filled('q'), function ($q) use ($request): void {
-                $term = '%' . $request->string('q')->trim() . '%';
+                $term = '%'.$request->string('q')->trim().'%';
                 $q->where(function ($sub) use ($term): void {
                     $sub->where('order_number', 'like', $term)
                         ->orWhere('customer_phone', 'like', $term)
@@ -63,7 +63,7 @@ class OrderController extends Controller
             $data['note'] ?? null,
         );
 
-        return back()->with('status', "Order {$order->order_number} status updated to " . strtoupper($data['status']) . '.');
+        return back()->with('status', "Order {$order->order_number} status updated to ".strtoupper($data['status']).'.');
     }
 
     public function updatePayment(OrderPaymentRequest $request, Order $order): RedirectResponse
@@ -75,6 +75,6 @@ class OrderController extends Controller
             'payment_note' => $data['payment_note'] ?? null,
         ]);
 
-        return back()->with('status', "Payment status updated to " . strtoupper($data['payment_status']) . '.');
+        return back()->with('status', 'Payment status updated to '.strtoupper($data['payment_status']).'.');
     }
 }

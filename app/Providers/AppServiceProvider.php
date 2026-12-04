@@ -26,11 +26,11 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('cart-coupon', function (Request $request) {
-            return Limit::perMinute(15)->by(($request->user()?->id ?: $request->session()->getId()) . '|' . $request->ip());
+            return Limit::perMinute(15)->by(($request->user()?->id ?: $request->session()->getId()).'|'.$request->ip());
         });
 
         RateLimiter::for('checkout', function (Request $request) {
-            return Limit::perMinute(10)->by(($request->user()?->id ?: $request->session()->getId()) . '|' . $request->ip());
+            return Limit::perMinute(10)->by(($request->user()?->id ?: $request->session()->getId()).'|'.$request->ip());
         });
 
         RateLimiter::for('track-order', function (Request $request) {

@@ -8,14 +8,14 @@ use App\Models\DeviceModel;
 use App\Models\Product;
 use App\Models\User;
 use App\Services\CacheService;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class StorefrontTest extends TestCase
 {
-    use DatabaseTransactions;
+    use RefreshDatabase;
 
     public function test_home_page_renders_hero_brands_models_banners_and_tiers(): void
     {

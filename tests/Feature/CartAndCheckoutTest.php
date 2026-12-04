@@ -2,17 +2,18 @@
 
 namespace Tests\Feature;
 
+use App\Models\CartItem;
 use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class CartAndCheckoutTest extends TestCase
 {
-    use DatabaseTransactions;
+    use RefreshDatabase;
 
     public function test_cart_enforces_wholesale_min_max_step_and_stock_server_side(): void
     {
@@ -42,7 +43,7 @@ class CartAndCheckoutTest extends TestCase
             ->assertSee($product->name)
             ->assertSee('12,600.00'); // 4 * 3150.00 from DB
 
-        $cartItemId = \App\Models\CartItem::latest('id')->value('id');
+        $cartItemId = CartItem::latest('id')->value('id');
 
         // Exceeding stock fails
         $this->patch(route('cart.items.update', $cartItemId), [

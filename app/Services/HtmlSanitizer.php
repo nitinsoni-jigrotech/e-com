@@ -22,7 +22,7 @@ class HtmlSanitizer
 
         $dom = new DOMDocument('1.0', 'UTF-8');
         $prev = libxml_use_internal_errors(true);
-        $dom->loadHTML('<?xml encoding="utf-8" ?><div>' . $trimmed . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+        $dom->loadHTML('<?xml encoding="utf-8" ?><div>'.$trimmed.'</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
         libxml_clear_errors();
         libxml_use_internal_errors($prev);
 
@@ -54,6 +54,7 @@ class HtmlSanitizer
 
                 if (in_array($tag, ['script', 'style', 'iframe', 'object', 'embed', 'svg'], true)) {
                     $node->removeChild($child);
+
                     continue;
                 }
 
@@ -64,6 +65,7 @@ class HtmlSanitizer
                         $node->insertBefore($child->firstChild, $child);
                     }
                     $node->removeChild($child);
+
                     continue;
                 }
 
@@ -88,6 +90,7 @@ class HtmlSanitizer
                 } else {
                     $element->setAttribute('rel', 'noopener noreferrer');
                 }
+
                 continue;
             }
 

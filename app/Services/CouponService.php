@@ -45,7 +45,7 @@ class CouponService
         $minOrder = (float) $coupon->min_order_amount;
         if ($subtotal < $minOrder) {
             throw ValidationException::withMessages([
-                'code' => 'Minimum order amount of Rs. ' . number_format($minOrder, 2) . ' is required for this coupon.',
+                'code' => 'Minimum order amount of Rs. '.number_format($minOrder, 2).' is required for this coupon.',
             ]);
         }
 

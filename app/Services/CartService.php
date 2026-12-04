@@ -4,10 +4,13 @@ namespace App\Services;
 
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\Coupon;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class CartService
@@ -50,7 +53,7 @@ class CartService
     {
         $token = $request->session()->get('cart_token');
         if ((! is_string($token) || $token === '') && $create) {
-            $token = (string) \Illuminate\Support\Str::uuid();
+            $token = (string) Str::uuid();
             $request->session()->put('cart_token', $token);
         }
 
@@ -147,11 +150,11 @@ class CartService
 
     /**
      * @return array{
-     *     items: \Illuminate\Support\Collection<int, CartItem>,
+     *     items: Collection<int, CartItem>,
      *     subtotal: float,
      *     discount: float,
      *     total: float,
-     *     coupon: \App\Models\Coupon|null,
+     *     coupon: Coupon|null,
      *     coupon_error: string|null
      * }
      */
@@ -299,7 +302,7 @@ class CartService
         $stock = $variant ? (int) $variant->stock : (int) $product->stock;
         if ($qty > $stock) {
             throw ValidationException::withMessages([
-                'qty' => "Only {$stock} pcs currently in stock for {$product->name}" . ($variant ? " ({$variant->label})" : '') . '.',
+                'qty' => "Only {$stock} pcs currently in stock for {$product->name}".($variant ? " ({$variant->label})" : '').'.',
             ]);
         }
     }

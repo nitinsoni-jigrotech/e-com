@@ -28,7 +28,7 @@ class DeviceModelController extends Controller
             ->with('brand')
             ->withCount('products')
             ->when($request->filled('brand_id'), fn ($q) => $q->where('brand_id', $request->integer('brand_id')))
-            ->when($request->filled('q'), fn ($q) => $q->where('name', 'like', '%' . $request->string('q')->trim() . '%'))
+            ->when($request->filled('q'), fn ($q) => $q->where('name', 'like', '%'.$request->string('q')->trim().'%'))
             ->orderBy('brand_id')
             ->orderBy('sort_order')
             ->orderBy('name')

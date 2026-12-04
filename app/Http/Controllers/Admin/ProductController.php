@@ -38,7 +38,7 @@ class ProductController extends Controller
             ->with(['category', 'qualityTier', 'primaryImage'])
             ->withCount(['variants', 'deviceModels'])
             ->when($request->filled('q'), function ($query) use ($request): void {
-                $term = '%' . $request->string('q')->trim() . '%';
+                $term = '%'.$request->string('q')->trim().'%';
                 $query->where(function ($sub) use ($term): void {
                     $sub->where('name', 'like', $term)
                         ->orWhere('part_code', 'like', $term)
@@ -253,7 +253,7 @@ class ProductController extends Controller
             'category_id' => $data['category_id'],
             'quality_tier_id' => $data['quality_tier_id'],
             'name' => $data['name'],
-            'slug' => filled($data['slug'] ?? null) ? Str::slug($data['slug']) : Str::slug($data['name']) . '-' . Str::lower(Str::random(4)),
+            'slug' => filled($data['slug'] ?? null) ? Str::slug($data['slug']) : Str::slug($data['name']).'-'.Str::lower(Str::random(4)),
             'part_code' => strtoupper(trim($data['part_code'])),
             'sku' => $hasVariants ? null : (filled($data['sku'] ?? null) ? trim($data['sku']) : null),
             'description' => $data['description'] ?? null,
@@ -348,7 +348,7 @@ class ProductController extends Controller
         $prefix = $depth > 0 ? str_repeat('— ', $depth) : '';
 
         foreach ($categories->where('parent_id', $parentId) as $cat) {
-            $options[$cat->id] = $prefix . $cat->name;
+            $options[$cat->id] = $prefix.$cat->name;
             $options += $this->flattenCategoryOptions($categories, $cat->id, $depth + 1);
         }
 

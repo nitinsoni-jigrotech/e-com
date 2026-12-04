@@ -26,12 +26,12 @@ class ImageUploadService
             $ext = self::RASTER_MIMES[$mime];
         } else {
             throw ValidationException::withMessages([
-                'image' => 'Invalid or unsupported image file. Allowed formats: JPEG, PNG, WebP' . ($allowIco ? ', ICO.' : '.'),
+                'image' => 'Invalid or unsupported image file. Allowed formats: JPEG, PNG, WebP'.($allowIco ? ', ICO.' : '.'),
             ]);
         }
 
-        $filename = Str::uuid()->toString() . '.' . $ext;
-        $path = trim($directory, '/') . '/' . $filename;
+        $filename = Str::uuid()->toString().'.'.$ext;
+        $path = trim($directory, '/').'/'.$filename;
 
         Storage::disk('public')->putFileAs(trim($directory, '/'), $file, $filename);
 

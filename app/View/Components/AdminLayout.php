@@ -7,6 +7,11 @@ use Illuminate\View\View;
 
 class AdminLayout extends Component
 {
+    public function __construct(
+        public ?string $title = null,
+        public ?string $header = null,
+    ) {}
+
     public function render(): View
     {
         return view('layouts.admin');

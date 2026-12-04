@@ -7,14 +7,14 @@ use App\Models\Coupon;
 use App\Models\Page;
 use App\Models\User;
 use App\Services\SettingsService;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class SiteCustomizationTest extends TestCase
 {
-    use DatabaseTransactions;
+    use RefreshDatabase;
 
     public function test_settings_update_clears_cache_and_updates_storefront_css_variables_and_logo(): void
     {
@@ -131,6 +131,6 @@ class SiteCustomizationTest extends TestCase
             'is_published' => false,
         ]);
 
-        $this->get('/page/' . $draft->slug)->assertNotFound();
+        $this->get('/page/'.$draft->slug)->assertNotFound();
     }
 }

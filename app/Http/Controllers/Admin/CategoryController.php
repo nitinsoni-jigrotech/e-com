@@ -139,7 +139,7 @@ class CategoryController extends Controller
             if (in_array($cat->id, $excludedIds, true)) {
                 continue;
             }
-            $options[$cat->id] = $prefix . $cat->name;
+            $options[$cat->id] = $prefix.$cat->name;
             $options += $this->flatOptions($categories, $cat->id, $depth + 1, $excludedIds);
         }
 

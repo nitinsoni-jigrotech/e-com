@@ -1,8 +1,3 @@
-@props([
-    'title' => null,
-    'metaDescription' => null,
-])
-
 @php
     $settingsService = app(\App\Services\SettingsService::class);
     $cacheService = app(\App\Services\CacheService::class);
