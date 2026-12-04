@@ -6,8 +6,22 @@
         @if ($page->exists) @method('PUT') @endif
 
         <x-admin.input label="Page Title" name="title" :value="$page->title" required />
-        <x-admin.input label="Slug" name="slug" :value="$page->slug" hint="Auto-generated if blank." />
-        <x-admin.textarea label="HTML Content (Sanitized on save)" name="content" rows="10" :value="$page->content" required />
+        <x-admin.input label="Slug" name="slug" :value="$page->slug" hint="Public URL: /page/your-slug (auto-generated if blank)." />
+
+        <div>
+            <label for="page-content-input" class="block text-sm font-medium text-slate-700 mb-1">
+                Content <span class="text-rose-600">*</span>
+            </label>
+            <div data-quill-wrapper class="rounded-lg border border-slate-300 bg-white overflow-hidden">
+                <div data-quill-editor data-target="page-content-input" class="min-h-[240px] text-sm"></div>
+            </div>
+            <textarea id="page-content-input" name="content" class="sr-only">{{ old('content', $page->content) }}</textarea>
+            <p class="mt-1 text-xs text-slate-500">HTML is sanitized automatically on save to prevent XSS.</p>
+            @error('content')
+                <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
+            @enderror
+        </div>
+
         <x-admin.input label="Meta Title" name="meta_title" :value="$page->meta_title" />
         <x-admin.textarea label="Meta Description" name="meta_description" rows="2" :value="$page->meta_description" />
 

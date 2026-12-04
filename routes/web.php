@@ -13,12 +13,16 @@ use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\QualityTierController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\PageController as StorefrontPageController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::get('/page/{page:slug}', [StorefrontPageController::class, 'show'])->name('pages.show');
+Route::get('/pages/{page:slug}', [StorefrontPageController::class, 'show'])->name('pages.show.alias');
 
 Route::get('/dashboard', function () {
     return view('dashboard');

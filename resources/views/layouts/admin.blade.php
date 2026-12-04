@@ -1,7 +1,7 @@
 @php
-    $cacheService = app(\App\Services\CacheService::class);
-    $siteSettings = $cacheService->settings();
-    $cssVars = $cacheService->cssVariables();
+    $settingsService = app(\App\Services\SettingsService::class);
+    $siteSettings = $settingsService->all();
+    $cssVars = $settingsService->cssVariables();
     $siteName = $siteSettings['site_name'] ?? config('app.name', 'RepairSource B2B');
 @endphp
 <!DOCTYPE html>

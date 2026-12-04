@@ -1,0 +1,177 @@
+@props([
+    'title' => null,
+    'metaDescription' => null,
+])
+
+@php
+    $settingsService = app(\App\Services\SettingsService::class);
+    $cacheService = app(\App\Services\CacheService::class);
+    $siteSettings = $settingsService->all();
+    $cssVars = $settingsService->cssVariables();
+    $socials = $settingsService->socialLinks();
+    $footerPages = $cacheService->footerPages();
+    $siteName = $siteSettings['site_name'] ?? config('app.name', 'RepairSource B2B');
+@endphp
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    @if ($metaDescription)
+        <meta name="description" content="{{ $metaDescription }}">
+    @endif
+    <title>{{ $title ? $title . ' — ' . $siteName : $siteName }}</title>
+
+    @if (! empty($siteSettings['site_favicon']))
+        <link rel="icon" href="{{ asset('storage/' . $siteSettings['site_favicon']) }}">
+    @endif
+
+    <style>
+        :root {
+            @foreach ($cssVars as $var => $rgb)
+                {{ $var }}: {{ $rgb }};
+            @endforeach
+        }
+    </style>
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="bg-surface text-ink font-sans antialiased min-h-screen flex flex-col">
+    {{-- Sticky Header --}}
+    <header x-data="{ mobileMenu: false }" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <a href="{{ url('/') }}" class="flex items-center gap-2.5 shrink-0">
+                @if (! empty($siteSettings['site_logo']))
+                    <img src="{{ asset('storage/' . $siteSettings['site_logo']) }}" alt="{{ $siteName }}" class="h-9 w-auto object-contain">
+                @else
+                    <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-white font-bold text-sm">
+                        {{ strtoupper(substr((string) $siteName, 0, 2)) }}
+                    </span>
+                @endif
+                <span class="font-bold text-lg tracking-tight text-secondary">{{ $siteName }}</span>
+            </a>
+
+            <form action="{{ url('/search') }}" method="GET" class="hidden md:flex flex-1 max-w-md">
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ request('q') }}"
+                    placeholder="Search part name, model, or part code..."
+                    class="w-full rounded-l-lg border-slate-300 text-sm focus:border-primary focus:ring-primary"
+                >
+                <button type="submit" class="px-4 py-2 rounded-r-lg bg-primary text-white text-sm font-medium hover:opacity-90">
+                    Search
+                </button>
+            </form>
+
+            <nav class="hidden md:flex items-center gap-5 text-sm font-medium text-slate-700">
+                <a href="{{ url('/brands') }}" class="hover:text-primary transition">Brands</a>
+                <a href="{{ url('/cart') }}" class="hover:text-primary transition">Cart</a>
+                @auth
+                    @if (auth()->user()->is_admin)
+                        <a href="{{ route('admin.dashboard') }}" class="text-primary font-semibold hover:underline">Admin</a>
+                    @else
+                        <a href="{{ route('dashboard') }}" class="hover:text-primary transition">Account</a>
+                    @endif
+                    <form method="POST" action="{{ route('logout') }}" class="inline">
+                        @csrf
+                        <button type="submit" class="text-slate-500 hover:text-rose-600">Logout</button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="px-3.5 py-1.5 rounded-lg bg-secondary text-white hover:opacity-90">Login</a>
+                @endauth
+            </nav>
+
+            <button type="button" @click="mobileMenu = !mobileMenu" class="md:hidden p-2 rounded-lg border border-slate-200 text-slate-700">
+                <span class="sr-only">Toggle Menu</span>☰
+            </button>
+        </div>
+
+        <div x-show="mobileMenu" x-cloak class="md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-3">
+            <form action="{{ url('/search') }}" method="GET" class="flex">
+                <input type="search" name="q" value="{{ request('q') }}" placeholder="Search parts or models..." class="w-full rounded-l-lg border-slate-300 text-sm">
+                <button type="submit" class="px-3 py-2 rounded-r-lg bg-primary text-white text-sm font-medium">Go</button>
+            </form>
+            <div class="flex flex-col gap-2 text-sm font-medium">
+                <a href="{{ url('/brands') }}" class="py-1 text-slate-700">Brands</a>
+                <a href="{{ url('/cart') }}" class="py-1 text-slate-700">Cart</a>
+                @auth
+                    @if (auth()->user()->is_admin)
+                        <a href="{{ route('admin.dashboard') }}" class="py-1 text-primary">Admin Panel</a>
+                    @endif
+                @else
+                    <a href="{{ route('login') }}" class="py-1 text-primary">Login / Register</a>
+                @endauth
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1">
+        @if (session('status'))
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-4">
+                <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                    {{ session('status') }}
+                </div>
+            </div>
+        @endif
+
+        {{ $slot }}
+    </main>
+
+    {{-- Footer --}}
+    <footer class="bg-secondary text-slate-300 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="space-y-3">
+                <div class="flex items-center gap-2.5">
+                    @if (! empty($siteSettings['site_logo']))
+                        <img src="{{ asset('storage/' . $siteSettings['site_logo']) }}" alt="{{ $siteName }}" class="h-8 w-auto object-contain bg-white rounded px-1.5 py-0.5">
+                    @endif
+                    <span class="font-bold text-lg text-white">{{ $siteName }}</span>
+                </div>
+                @if (! empty($siteSettings['footer_text']))
+                    <p class="text-sm text-slate-400 leading-relaxed">{{ $siteSettings['footer_text'] }}</p>
+                @endif
+            </div>
+
+            <div class="space-y-2 text-sm">
+                <h3 class="font-semibold text-white uppercase tracking-wider text-xs">Information & Policies</h3>
+                <ul class="space-y-1.5">
+                    @foreach ($footerPages as $footerPage)
+                        <li>
+                            <a href="{{ route('pages.show', $footerPage) }}" class="hover:text-accent transition">
+                                {{ $footerPage->title }}
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+
+            <div class="space-y-2 text-sm">
+                <h3 class="font-semibold text-white uppercase tracking-wider text-xs">Wholesale Desk</h3>
+                @if (! empty($siteSettings['contact_phone']))
+                    <p>Phone: <span class="text-white">{{ $siteSettings['contact_phone'] }}</span></p>
+                @endif
+                @if (! empty($siteSettings['contact_email']))
+                    <p>Email: <span class="text-white">{{ $siteSettings['contact_email'] }}</span></p>
+                @endif
+                @if (! empty($siteSettings['contact_address']))
+                    <p class="text-slate-400">{{ $siteSettings['contact_address'] }}</p>
+                @endif
+                @if (! empty($socials))
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        @foreach ($socials as $network => $url)
+                            <a href="{{ $url }}" target="_blank" rel="noopener noreferrer" class="text-xs uppercase tracking-wide text-accent hover:underline">
+                                {{ $network }}
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </div>
+        <div class="border-t border-white/10 py-4 px-4 text-center text-xs text-slate-400">
+            &copy; {{ date('Y') }} {{ $siteName }}. All rights reserved.
+        </div>
+    </footer>
+</body>
+</html>

@@ -5,3 +5,13 @@
 [x-cloak] {
     display: none !important;
 }
+
+.ql-toolbar.ql-snow,
+.ql-container.ql-snow {
+    border: 0 !important;
+}
+
+.ql-toolbar.ql-snow {
+    border-bottom: 1px solid #e2e8f0 !important;
+    background-color: #f8fafc;
+}

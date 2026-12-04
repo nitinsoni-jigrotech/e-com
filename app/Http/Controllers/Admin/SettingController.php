@@ -5,25 +5,22 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SettingRequest;
 use App\Models\Setting;
-use App\Services\CacheService;
 use App\Services\ImageUploadService;
+use App\Services\SettingsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class SettingController extends Controller
 {
     public function __construct(
-        private readonly CacheService $cache,
+        private readonly SettingsService $settings,
         private readonly ImageUploadService $images,
     ) {}
 
     public function edit(): View
     {
-        $settings = $this->cache->settings();
-        $socials = json_decode((string) ($settings['social_links'] ?? '{}'), true);
-        if (! is_array($socials)) {
-            $socials = [];
-        }
+        $settings = $this->settings->all();
+        $socials = $this->settings->socialLinks();
 
         return view('admin.settings.edit', compact('settings', 'socials'));
     }
@@ -31,7 +28,7 @@ class SettingController extends Controller
     public function update(SettingRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        $current = $this->cache->settings();
+        $current = $this->settings->all();
 
         $scalarMap = [
             'site_name' => 'string',
@@ -75,8 +72,8 @@ class SettingController extends Controller
             ['value' => json_encode($socials, JSON_THROW_ON_ERROR), 'type' => 'json']
         );
 
-        $this->cache->forgetSettings();
+        $this->settings->clear();
 
-        return back()->with('status', 'Site settings updated and theme cache refreshed.');
+        return back()->with('status', 'Site settings updated and theme cache cleared.');
     }
 }
