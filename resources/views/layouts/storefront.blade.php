@@ -41,7 +41,7 @@
     {{-- Sticky Header --}}
     <header x-data="{ mobileMenu: false }" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-            <a href="{{ url('/') }}" class="flex items-center gap-2.5 shrink-0">
+            <a href="{{ route('home') }}" class="flex items-center gap-2.5 shrink-0">
                 @if (! empty($siteSettings['site_logo']))
                     <img src="{{ asset('storage/' . $siteSettings['site_logo']) }}" alt="{{ $siteName }}" class="h-9 w-auto object-contain">
                 @else
@@ -52,7 +52,7 @@
                 <span class="font-bold text-lg tracking-tight text-secondary">{{ $siteName }}</span>
             </a>
 
-            <form action="{{ url('/search') }}" method="GET" class="hidden md:flex flex-1 max-w-md">
+            <form action="{{ route('search') }}" method="GET" class="hidden md:flex flex-1 max-w-md">
                 <input
                     type="search"
                     name="q"
@@ -66,7 +66,7 @@
             </form>
 
             <nav class="hidden md:flex items-center gap-5 text-sm font-medium text-slate-700">
-                <a href="{{ url('/brands') }}" class="hover:text-primary transition">Brands</a>
+                <a href="{{ route('brands.index') }}" class="hover:text-primary transition">Brands</a>
                 <a href="{{ url('/cart') }}" class="hover:text-primary transition">Cart</a>
                 @auth
                     @if (auth()->user()->is_admin)
@@ -89,12 +89,12 @@
         </div>
 
         <div x-show="mobileMenu" x-cloak class="md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-3">
-            <form action="{{ url('/search') }}" method="GET" class="flex">
+            <form action="{{ route('search') }}" method="GET" class="flex">
                 <input type="search" name="q" value="{{ request('q') }}" placeholder="Search parts or models..." class="w-full rounded-l-lg border-slate-300 text-sm">
                 <button type="submit" class="px-3 py-2 rounded-r-lg bg-primary text-white text-sm font-medium">Go</button>
             </form>
             <div class="flex flex-col gap-2 text-sm font-medium">
-                <a href="{{ url('/brands') }}" class="py-1 text-slate-700">Brands</a>
+                <a href="{{ route('brands.index') }}" class="py-1 text-slate-700">Brands</a>
                 <a href="{{ url('/cart') }}" class="py-1 text-slate-700">Cart</a>
                 @auth
                     @if (auth()->user()->is_admin)

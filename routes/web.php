@@ -13,13 +13,24 @@ use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\QualityTierController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController as StorefrontPageController;
+use App\Http\Controllers\ProductController as StorefrontProductController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', HomeController::class)->name('home');
+
+Route::get('/brands', [CatalogController::class, 'brands'])->name('brands.index');
+Route::get('/brands/{brand:slug}', [CatalogController::class, 'brand'])->name('brands.show');
+Route::get('/brands/{brand:slug}/models/{deviceModel:slug}', [CatalogController::class, 'model'])->name('models.show');
+Route::get('/parts/{product:slug}', [StorefrontProductController::class, 'show'])->name('products.show');
+Route::get('/search', [SearchController::class, 'index'])->name('search');
+Route::get('/api/device-search', [SearchController::class, 'deviceSuggest'])
+    ->middleware('throttle:device-search')
+    ->name('api.device-search');
 
 Route::get('/page/{page:slug}', [StorefrontPageController::class, 'show'])->name('pages.show');
 Route::get('/pages/{page:slug}', [StorefrontPageController::class, 'show'])->name('pages.show.alias');

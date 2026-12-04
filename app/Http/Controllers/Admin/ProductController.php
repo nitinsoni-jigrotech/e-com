@@ -13,6 +13,7 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
 use App\Models\QualityTier;
+use App\Services\CacheService;
 use App\Services\ImageUploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,10 @@ use Illuminate\View\View;
 
 class ProductController extends Controller
 {
-    public function __construct(private readonly ImageUploadService $images) {}
+    public function __construct(
+        private readonly ImageUploadService $images,
+        private readonly CacheService $cache,
+    ) {}
 
     public function index(Request $request): View
     {
@@ -71,6 +75,8 @@ class ProductController extends Controller
             return $product;
         });
 
+        $this->cache->forgetTaxonomy();
+
         return redirect()->route('admin.products.edit', $product)->with('status', 'Product created successfully.');
     }
 
@@ -94,6 +100,8 @@ class ProductController extends Controller
             $this->storeUploadedImages($product, $request);
         });
 
+        $this->cache->forgetTaxonomy();
+
         return redirect()->route('admin.products.edit', $product)->with('status', 'Product updated successfully.');
     }
 
@@ -101,6 +109,7 @@ class ProductController extends Controller
     {
         if ($product->orderItems()->exists()) {
             $product->update(['is_active' => false]);
+            $this->cache->forgetTaxonomy();
 
             return redirect()->route('admin.products.index')
                 ->with('status', 'Product has existing orders and was deactivated instead of permanently deleted.');
@@ -110,6 +119,7 @@ class ProductController extends Controller
             $this->images->delete($image->path);
         }
         $product->delete();
+        $this->cache->forgetTaxonomy();
 
         return redirect()->route('admin.products.index')->with('status', 'Product deleted.');
     }
