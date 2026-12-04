@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountOrderController;
 use App\Http\Controllers\Admin\AttributeController;
 use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\BrandController;
@@ -13,8 +14,11 @@ use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\QualityTierController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\OrderTrackingController;
 use App\Http\Controllers\PageController as StorefrontPageController;
 use App\Http\Controllers\ProductController as StorefrontProductController;
 use App\Http\Controllers\ProfileController;
@@ -35,11 +39,33 @@ Route::get('/api/device-search', [SearchController::class, 'deviceSuggest'])
 Route::get('/page/{page:slug}', [StorefrontPageController::class, 'show'])->name('pages.show');
 Route::get('/pages/{page:slug}', [StorefrontPageController::class, 'show'])->name('pages.show.alias');
 
+Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+Route::post('/cart/items', [CartController::class, 'addItem'])->name('cart.items.store');
+Route::patch('/cart/items/{cartItem}', [CartController::class, 'updateItem'])->name('cart.items.update');
+Route::delete('/cart/items/{cartItem}', [CartController::class, 'removeItem'])->name('cart.items.destroy');
+Route::post('/cart/coupon', [CartController::class, 'applyCoupon'])
+    ->middleware('throttle:cart-coupon')
+    ->name('cart.coupon.apply');
+Route::delete('/cart/coupon', [CartController::class, 'removeCoupon'])->name('cart.coupon.remove');
+
+Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
+Route::post('/checkout', [CheckoutController::class, 'store'])
+    ->middleware('throttle:checkout')
+    ->name('checkout.store');
+Route::get('/checkout/success/{order:order_number}', [CheckoutController::class, 'success'])->name('checkout.success');
+
+Route::get('/track-order', [OrderTrackingController::class, 'showForm'])->name('orders.track');
+Route::post('/track-order', [OrderTrackingController::class, 'lookup'])
+    ->middleware('throttle:track-order')
+    ->name('orders.track.lookup');
+
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/account/orders', [AccountOrderController::class, 'index'])->name('account.orders.index');
+    Route::get('/account/orders/{order:order_number}', [AccountOrderController::class, 'show'])->name('account.orders.show');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

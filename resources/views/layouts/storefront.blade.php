@@ -6,6 +6,7 @@
 @php
     $settingsService = app(\App\Services\SettingsService::class);
     $cacheService = app(\App\Services\CacheService::class);
+    $cartItemCount = app(\App\Services\CartService::class)->itemCount(request());
     $siteSettings = $settingsService->all();
     $cssVars = $settingsService->cssVariables();
     $socials = $settingsService->socialLinks();
@@ -67,12 +68,16 @@
 
             <nav class="hidden md:flex items-center gap-5 text-sm font-medium text-slate-700">
                 <a href="{{ route('brands.index') }}" class="hover:text-primary transition">Brands</a>
-                <a href="{{ url('/cart') }}" class="hover:text-primary transition">Cart</a>
+                <a href="{{ route('orders.track') }}" class="hover:text-primary transition">Track Order</a>
+                <a href="{{ route('cart.index') }}" class="hover:text-primary transition inline-flex items-center gap-1.5">
+                    <span>Cart</span>
+                    <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-primary text-white text-xs font-bold tabular-nums">{{ $cartItemCount }}</span>
+                </a>
                 @auth
                     @if (auth()->user()->is_admin)
                         <a href="{{ route('admin.dashboard') }}" class="text-primary font-semibold hover:underline">Admin</a>
                     @else
-                        <a href="{{ route('dashboard') }}" class="hover:text-primary transition">Account</a>
+                        <a href="{{ route('account.orders.index') }}" class="hover:text-primary transition">My Orders</a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}" class="inline">
                         @csrf
@@ -95,10 +100,13 @@
             </form>
             <div class="flex flex-col gap-2 text-sm font-medium">
                 <a href="{{ route('brands.index') }}" class="py-1 text-slate-700">Brands</a>
-                <a href="{{ url('/cart') }}" class="py-1 text-slate-700">Cart</a>
+                <a href="{{ route('orders.track') }}" class="py-1 text-slate-700">Track Order</a>
+                <a href="{{ route('cart.index') }}" class="py-1 text-slate-700">Cart ({{ $cartItemCount }})</a>
                 @auth
                     @if (auth()->user()->is_admin)
                         <a href="{{ route('admin.dashboard') }}" class="py-1 text-primary">Admin Panel</a>
+                    @else
+                        <a href="{{ route('account.orders.index') }}" class="py-1 text-primary">My Orders</a>
                     @endif
                 @else
                     <a href="{{ route('login') }}" class="py-1 text-primary">Login / Register</a>
@@ -112,6 +120,26 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-4">
                 <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
                     {{ session('status') }}
+                </div>
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-4">
+                <div class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+                    {{ session('error') }}
+                </div>
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-4">
+                <div class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+                    <ul class="list-disc list-inside space-y-0.5">
+                        @foreach ($errors->all() as $err)
+                            <li>{{ $err }}</li>
+                        @endforeach
+                    </ul>
                 </div>
             </div>
         @endif
