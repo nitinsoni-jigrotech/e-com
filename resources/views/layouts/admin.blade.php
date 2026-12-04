@@ -87,7 +87,7 @@
         <div class="p-4 border-t border-white/10 text-xs text-slate-300 space-y-2">
             <div class="truncate font-medium text-white">{{ auth()->user()->name }}</div>
             <div class="flex items-center justify-between gap-2">
-                <a href="{{ url('/') }}" class="text-slate-300 hover:text-white underline">Storefront</a>
+                <a href="{{ route('home') }}" class="text-slate-300 hover:text-white underline">View Site</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="text-rose-300 hover:text-rose-200 font-medium">Logout</button>
@@ -105,9 +105,20 @@
                 </button>
                 <h1 class="text-lg font-semibold text-slate-900 truncate">{{ $header ?? ($title ?? 'Admin Panel') }}</h1>
             </div>
-            @isset($actions)
-                <div class="flex items-center gap-2 shrink-0">{{ $actions }}</div>
-            @endisset
+            <div class="flex items-center gap-3 shrink-0">
+                @isset($actions)
+                    <div class="flex items-center gap-2">{{ $actions }}</div>
+                @endisset
+                <a href="{{ route('home') }}" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                    View Site
+                </a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100">
+                        Logout
+                    </button>
+                </form>
+            </div>
         </header>
 
         <main class="flex-1 p-4 sm:p-6 space-y-6">

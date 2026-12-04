@@ -44,7 +44,7 @@ class AdminPanelTest extends TestCase
             'email' => 'admin@example.com',
             'password' => 'password',
         ]);
-        $response->assertRedirect('/dashboard');
+        $response->assertRedirect(route('admin.dashboard', absolute: false));
         $this->assertAuthenticated();
 
         $brand = Brand::firstOrFail();

@@ -178,7 +178,7 @@ class CartAndCheckoutTest extends TestCase
         $this->post('/login', [
             'email' => 'customer@example.com',
             'password' => 'password',
-        ])->assertRedirect('/dashboard');
+        ])->assertRedirect(route('account.index', absolute: false));
 
         $this->get(route('cart.index'))->assertOk()->assertSee($simple->name);
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AccountOrderController;
 use App\Http\Controllers\Admin\AttributeController;
 use App\Http\Controllers\Admin\BannerController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\PageController as StorefrontPageController;
 use App\Http\Controllers\ProductController as StorefrontProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -59,11 +61,16 @@ Route::post('/track-order', [OrderTrackingController::class, 'lookup'])
     ->middleware('throttle:track-order')
     ->name('orders.track.lookup');
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', function (Request $request) {
+    if ($request->user()?->is_admin) {
+        return redirect()->route('admin.dashboard');
+    }
+
+    return redirect()->route('account.index');
+})->middleware(['auth'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/account', AccountController::class)->name('account.index');
     Route::get('/account/orders', [AccountOrderController::class, 'index'])->name('account.orders.index');
     Route::get('/account/orders/{order:order_number}', [AccountOrderController::class, 'show'])->name('account.orders.show');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

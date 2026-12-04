@@ -26,16 +26,33 @@ class AuthenticatedSessionController extends Controller
     public function store(LoginRequest $request, CartService $cartService): RedirectResponse
     {
         $guestCartKey = $request->session()->pull('cart_token');
+        $intended = $request->session()->pull('url.intended');
 
         $request->authenticate();
 
         $request->session()->regenerate();
 
-        if ($request->user() && is_string($guestCartKey) && $guestCartKey !== '') {
-            $cartService->mergeGuestCartIntoUser($guestCartKey, (int) $request->user()->id);
+        $user = $request->user();
+
+        if ($user && is_string($guestCartKey) && $guestCartKey !== '') {
+            $cartService->mergeGuestCartIntoUser($guestCartKey, (int) $user->id);
         }
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        $intendedPath = is_string($intended) ? (string) (parse_url($intended, PHP_URL_PATH) ?? '') : '';
+
+        if ($user && $user->is_admin) {
+            if (is_string($intended) && str_starts_with($intendedPath, '/admin')) {
+                return redirect()->to($intended);
+            }
+
+            return redirect()->route('admin.dashboard');
+        }
+
+        if (is_string($intended) && $intended !== '' && ! str_starts_with($intendedPath, '/admin')) {
+            return redirect()->to($intended);
+        }
+
+        return redirect()->route('account.index');
     }
 
     /**

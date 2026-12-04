@@ -23,6 +23,31 @@
             <x-input-error class="mt-2" :messages="$errors->get('name')" />
         </div>
 
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <x-input-label for="phone" :value="__('Phone / WhatsApp')" />
+                <x-text-input id="phone" name="phone" type="text" class="mt-1 block w-full" :value="old('phone', $user->phone)" autocomplete="tel" />
+                <x-input-error class="mt-2" :messages="$errors->get('phone')" />
+            </div>
+            <div>
+                <x-input-label for="shop_name" :value="__('Shop Name')" />
+                <x-text-input id="shop_name" name="shop_name" type="text" class="mt-1 block w-full" :value="old('shop_name', $user->shop_name)" />
+                <x-input-error class="mt-2" :messages="$errors->get('shop_name')" />
+            </div>
+        </div>
+
+        <div>
+            <x-input-label for="gst_number" :value="__('GST Number (Optional)')" />
+            <x-text-input id="gst_number" name="gst_number" type="text" maxlength="15" class="mt-1 block w-full uppercase font-mono" :value="old('gst_number', $user->gst_number)" />
+            <x-input-error class="mt-2" :messages="$errors->get('gst_number')" />
+        </div>
+
+        <div>
+            <x-input-label for="default_address" :value="__('Default Shipping Address')" />
+            <textarea id="default_address" name="default_address" rows="2" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm">{{ old('default_address', $user->default_address) }}</textarea>
+            <x-input-error class="mt-2" :messages="$errors->get('default_address')" />
+        </div>
+
         <div>
             <x-input-label for="email" :value="__('Email')" />
             <x-text-input id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email', $user->email)" required autocomplete="username" />

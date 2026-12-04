@@ -70,16 +70,17 @@
                 </a>
                 @auth
                     @if (auth()->user()->is_admin)
-                        <a href="{{ route('admin.dashboard') }}" class="text-primary font-semibold hover:underline">Admin</a>
+                        <a href="{{ route('admin.dashboard') }}" class="text-primary font-semibold hover:underline">Admin Panel</a>
                     @else
-                        <a href="{{ route('account.orders.index') }}" class="hover:text-primary transition">My Orders</a>
+                        <a href="{{ route('account.index') }}" class="hover:text-primary transition font-semibold">My Account</a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}" class="inline">
                         @csrf
                         <button type="submit" class="text-slate-500 hover:text-rose-600">Logout</button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="px-3.5 py-1.5 rounded-lg bg-secondary text-white hover:opacity-90">Login</a>
+                    <a href="{{ route('login') }}" class="hover:text-primary transition">Login</a>
+                    <a href="{{ route('register') }}" class="px-3.5 py-1.5 rounded-lg bg-primary text-white hover:opacity-90">Register</a>
                 @endauth
             </nav>
 
@@ -99,12 +100,17 @@
                 <a href="{{ route('cart.index') }}" class="py-1 text-slate-700">Cart ({{ $cartItemCount }})</a>
                 @auth
                     @if (auth()->user()->is_admin)
-                        <a href="{{ route('admin.dashboard') }}" class="py-1 text-primary">Admin Panel</a>
+                        <a href="{{ route('admin.dashboard') }}" class="py-1 text-primary font-semibold">Admin Panel</a>
                     @else
-                        <a href="{{ route('account.orders.index') }}" class="py-1 text-primary">My Orders</a>
+                        <a href="{{ route('account.index') }}" class="py-1 text-primary font-semibold">My Account</a>
                     @endif
+                    <form method="POST" action="{{ route('logout') }}" class="pt-1">
+                        @csrf
+                        <button type="submit" class="py-1 text-rose-600 font-medium">Logout</button>
+                    </form>
                 @else
-                    <a href="{{ route('login') }}" class="py-1 text-primary">Login / Register</a>
+                    <a href="{{ route('login') }}" class="py-1 text-slate-700">Login</a>
+                    <a href="{{ route('register') }}" class="py-1 text-primary font-semibold">Register</a>
                 @endauth
             </div>
         </div>
